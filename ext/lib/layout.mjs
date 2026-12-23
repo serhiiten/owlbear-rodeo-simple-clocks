@@ -4,8 +4,8 @@ export const WIDTH = 320            // вміст вікна (затвердже
 export const HEIGHT = 552           // п'ять годинників без прокрутки у вищому з двох дизайнів
 export const MIN_H = 240
 export const LEFT = 16, TOP = 56, GAP = 16, BOTTOM = 16, RIGHT = 80
-// Ширина поля кубиків. НЕ ВИМІРЯНО: припущення з макета. Виміряти на живому Owlbear (docs/live-test.md) і змінити тут.
-export const DICE_W = 400
+// Ширина поля кубиків: офіційне розширення Dice 2.0.0 у справжній кімнаті займає x 16–426, y 56–756 (вимір 2026-12-24).
+export const DICE_W = 410
 
 /** Поля OBR.popover.open: праворуч від поля кубиків; на вузькому екрані — скільки влазить. vp = {width, height}, 0 — невідомо. */
 export function windowBox(vp) {

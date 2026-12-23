@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { windowBox, DICE_W, LEFT, TOP, WIDTH, HEIGHT, RIGHT } from '../ext/lib/layout.mjs'
-import { glue } from '../ext/lib/fit.mjs'
+import { glue, fitList } from '../ext/lib/fit.mjs'
 import { TEXTS, guessLang } from '../ext/lib/texts.mjs'
 import { isOpen, beat, stopBeat, FRESH_MS } from '../ext/lib/pulse.mjs'
 
@@ -19,6 +19,15 @@ test('вікно зліва зверху й не накриває поле ку�
 test('однолітерне слово тримається наступного', () => {
   assert.equal(glue('Порозуміння з контрабандистами'), 'Порозуміння з\u00a0контрабандистами')
   assert.equal(glue('План А'), 'План А')
+})
+test('смуга прокрутки зникає, щойно список без неї влазить', () => {
+  // без смуги рядки займають wide, зі смугою довга назва переноситься ще раз і список вищий
+  const list = { style: {}, clientHeight: 440, wide: 440, names: ['a', 'b'], querySelectorAll: () => list.names, get scrollHeight() { return this.style.overflowY === 'hidden' ? this.wide : this.wide + 6 } }
+  let fits = []
+  const run = changed => { fits = []; fitList(list, changed, n => fits.push(n)); return list.style.overflowY }
+  assert.equal(run(['a']), 'hidden'); assert.deepEqual(fits, ['a'])
+  list.wide = 470; assert.equal(run([]), 'auto', 'форма: не влазить'); assert.deepEqual(fits, ['a', 'b'], 'колонка вужча: переносимо всі назви')
+  list.wide = 440; assert.equal(run([]), 'hidden', 'форму закрито: смуги немає'); assert.deepEqual(fits, ['a', 'b'])
 })
 test('обидві мови мають ті самі тексти', () => {
   assert.deepEqual(Object.keys(TEXTS.uk), Object.keys(TEXTS.en))

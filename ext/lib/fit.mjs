@@ -16,3 +16,18 @@ export function fitName(el) {
   while (px > MIN && (wide() || el.scrollHeight > ROW)) el.style.fontSize = --px + 'px'
   if (wide()) set(plain, true)
 }
+
+/**
+ * Назви й смуга прокрутки разом. Смуга звужує колонку, від цього довга назва займає більше рядків, а список стає вищим:
+ * раз з'явившись (наприклад, від відкритої форми), смуга вже не зникала, хоча без неї все влазило. Тому щоразу приміряємо
+ * список без смуги. changed — назви, які щойно перемалювали.
+ */
+export function fitList(list, changed, fit = fitName) {
+  const was = list.style.overflowY === 'auto'
+  list.style.overflowY = 'hidden'
+  changed.forEach(fit)
+  const scroll = list.scrollHeight > list.clientHeight
+  if (scroll) list.style.overflowY = 'auto'
+  if (scroll !== was) list.querySelectorAll('.nm').forEach(fit)   // ширина колонки змінилася для всіх
+  else if (scroll) changed.forEach(fit)
+}

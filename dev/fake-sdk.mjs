@@ -3,7 +3,7 @@
 // Поводиться не добріше за справжній: ≈10 записів за секунду, межа кімнати 16 000 байтів, події приходять із затримкою.
 import { STORAGE_PREFIX } from './lib/config.mjs'
 const as = sessionStorage.getItem('fake-as') || 'gm', theme = sessionStorage.getItem('fake-theme') || 'dark'
-const KEY = 'fake-room', host = window.parent.__room || { open() {}, close() {}, setHeight() {}, onOpen() {}, setMenu() {}, toast() {} }
+const KEY = 'fake-room', host = window.parent.__room || { open() {}, close() {}, setHeight() {}, onOpen() {}, setMenu() {}, isMenuOpen: () => false, toast() {} }
 const real = window.localStorage, clone = x => JSON.parse(JSON.stringify(x))
 // «окремий браузер» на кожного: особисті ключі розширення з префіксом ролі
 Object.defineProperty(window, 'localStorage', { configurable: true, value: {
@@ -36,6 +36,6 @@ export default {
   notification: { show: async t => host.toast(t) },
   theme: { getTheme: async () => ({ mode: theme.toUpperCase() }), onChange: () => () => {} },
   viewport: { getWidth: async () => window.parent.innerWidth, getHeight: async () => window.parent.innerHeight },
-  action: { close: async () => host.setMenu(false), onOpenChange: f => { host.onOpen(f); return () => {} } },
+  action: { isOpen: async () => host.isMenuOpen(), close: async () => host.setMenu(false), onOpenChange: f => { host.onOpen(f); return () => {} } },
   popover: { open: async p => host.open(p), close: async id => host.close(id), setHeight: async (id, h) => host.setHeight(id, h) },
 }

@@ -5,7 +5,7 @@ import { TEXTS, guessLang } from './texts.mjs'
 import { STORAGE_PREFIX } from './config.mjs'
 import { WIN_ID, BEAT_MS, beat, stopBeat } from './pulse.mjs'
 import { HEIGHT } from './layout.mjs'
-import { fitName } from './fit.mjs'
+import { fitList } from './fit.mjs'
 import * as V from './view.mjs'
 
 export const SURE_MS = 3000    // скільки × лишається знаком «?» (макет: «на кілька секунд»)
@@ -76,7 +76,7 @@ export async function startWindow({ OBR, doc, win, storage, session }) {
     old.forEach(li => li.remove())
     const look = design + theme()
     if (render.look !== look) { render.look = look; names.splice(0, names.length, ...list.querySelectorAll('.nm')) }
-    names.forEach(fitName)
+    fitList(list, names)
 
     foot.hidden = !edit || !!(form && !form.u)
     if (!foot.hidden) html(foot, V.footer(clocks.length, T))
@@ -159,5 +159,5 @@ export async function startWindow({ OBR, doc, win, storage, session }) {
   started = true
   root.hidden = false
   render()
-  doc.fonts?.ready.then(() => list.querySelectorAll('.nm').forEach(fitName)).then(render)
+  doc.fonts?.ready.then(() => fitList(list, [...list.querySelectorAll('.nm')])).then(render)
 }
