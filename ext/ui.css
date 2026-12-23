@@ -1,0 +1,66 @@
+/* Вигляд затверджено автором 2026-12-23 (макети). Два дизайни × дві теми, усі кольори — змінними. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent;overflow:hidden}
+[hidden]{display:none!important}
+.sc{width:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;color:var(--i);background:var(--g);font-family:var(--f);font-variant-numeric:lining-nums}
+.sc button,.sc input{font:inherit;font-variant-numeric:lining-nums;color:inherit}
+.sc button{cursor:pointer}
+.sc :focus-visible{outline:3px solid var(--foc);outline-offset:1px}
+.sc svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+header,.deco,.set,footer{flex:none}
+header{height:44px;display:flex;align-items:center;gap:2px;padding:0 6px 0 14px;background:var(--hb);color:var(--hi)}
+header b{flex:1;font:var(--tf);white-space:nowrap}
+.ib{width:32px;height:32px;flex:none;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:var(--br)}
+.ib:hover{background:color-mix(in srgb,currentColor 18%,transparent)}
+.ib svg{width:18px;height:18px;stroke:currentColor;stroke-width:2}
+.deco{background:var(--hb)}.deco:empty{display:none}
+.deco svg{display:block;width:100%;height:12px}
+
+ul{list-style:none;margin:0;padding:0;flex:0 1 auto;min-height:0;max-height:440px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--i) transparent}
+li{min-height:88px;display:grid;grid-template-columns:112px 1fr;gap:8px;padding:5px 10px 5px 8px;align-items:center;border-bottom:var(--sep)}
+li:last-child{border-bottom:0}
+li.ro{grid-template-columns:72px 1fr;gap:12px;padding-left:12px}
+li.none{display:block;padding:32px 14px;text-align:center}
+.face{position:relative;height:76px;display:grid;place-items:center}
+.dial{width:72px;height:72px;display:block;overflow:visible;position:relative;pointer-events:none}
+.dial .hit{pointer-events:auto;fill:transparent;cursor:pointer}
+.dial .hit:hover{fill:var(--hov)}
+.face .pm,.face .ib{position:absolute;width:30px;height:30px}
+.pm{top:-4px;padding:0;border:0;background:none;border-radius:var(--br);display:grid;place-items:center}
+.pm svg{width:18px;height:18px;stroke:currentColor;stroke-width:4}
+.pm:hover:not(:disabled){background:var(--i);color:var(--g)}
+.pm:disabled{opacity:.3;cursor:default}
+.face .ib{bottom:-4px}.face .ib svg{width:15px;height:15px}
+.face .l{left:-1px}.face .r{right:-1px}
+.sc .sure{font-weight:700;font-size:22px;line-height:1}
+.nm,.sc button.nm{font:var(--nf);display:block;width:100%;border:0;background:none;padding:3px 0;text-align:left;text-wrap:balance;overflow-wrap:normal;hyphens:manual;border-radius:3px}
+.nm.long,.sc button.nm.long{hyphens:auto;overflow-wrap:anywhere;text-wrap:wrap}
+button.nm:hover{text-decoration:underline;text-underline-offset:3px}
+
+li.form{grid-template-columns:1fr;padding:10px 12px}
+form{display:grid;gap:8px}
+input[type=text]{width:100%;height:36px;padding:0 10px;font-size:16px!important;border:var(--bb);background:var(--bg2);border-radius:var(--ir)}
+input::placeholder{color:inherit;opacity:.7}
+.pick,.bt{display:flex;gap:8px;align-items:center}
+.pick button{flex:1;height:32px;padding:0;border:var(--bb);background:var(--bg2);border-radius:var(--br);font-weight:700;font-size:15px}
+.pick button[aria-pressed=true]{background:var(--i);color:var(--g)}
+.sc .b{min-height:32px;padding:0 12px;border:var(--bb);background:var(--bg2);border-radius:var(--br);font-weight:700;font-size:14px}
+.sc .b:hover{background:var(--i);color:var(--g)}
+.sc .b.pri{background:var(--i);color:var(--g)}.sc .b.pri:hover{opacity:.82}
+.cnt{margin-left:auto;font-size:13px}
+.set{border-bottom:var(--sep);padding:12px;display:grid;gap:10px;font-size:15px}
+.set .pick button{font-size:14px}
+.set label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.set input{appearance:none;width:40px;height:22px;flex:none;margin:0;border:var(--bb);border-radius:11px;background:var(--bg2);position:relative;cursor:pointer}
+.set input::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--i);left:3px;top:3px}
+.set input:checked{background:var(--i)}.set input:checked::after{left:21px;background:var(--g)}
+footer{padding:8px 12px;border-top:var(--sep)}
+.sc footer .b{width:100%;min-height:36px}
+.sc footer .b:disabled{opacity:.6;cursor:default;background:none;color:inherit}
+
+.classic{--f:Alegreya,Georgia,serif;--tf:800 20px/1 "Alegreya SC",Georgia,serif;--nf:700 17px/1.1 Alegreya,Georgia,serif;--br:2px;--ir:2px;--bb:2px solid var(--i);--sep:1px solid var(--ln);--hov:#8886;--foc:#7a7a7a;font-size:15px;border:2px solid var(--i)}
+.classic.light{--g:#fff;--i:#000;--bg2:#fff;--ln:#000;--hb:#000;--hi:#fff}
+.classic.dark{--g:#121212;--i:#f4f4f4;--bg2:#121212;--ln:#5a5a5a;--hb:#000;--hi:#fff}
+.funk{--o:#f58220;--f:Rubik,system-ui,sans-serif;--tf:400 21px/1 Shrikhand,Rubik,sans-serif;--nf:700 15px/1.15 Rubik,system-ui,sans-serif;--br:16px;--ir:12px;--bb:2px solid var(--i);--sep:0 solid transparent;--hov:#f5822066;--foc:#5aa2ff;font-size:14px;border-radius:22px}
+.funk.light{--g:#fff;--i:#173f86;--bg2:#fff;--hb:#1d4fa3;--hi:#fff;--w:#f58220;border:2px solid #1d4fa3}
+.funk.dark{--g:#0f2a5c;--i:#fff;--bg2:#183a7a;--hb:#f58220;--hi:#0c2350;--w:#fff}

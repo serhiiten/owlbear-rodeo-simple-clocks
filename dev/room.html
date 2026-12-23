@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8"><title>Підробна кімната</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#39424b;font:14px system-ui;color:#fff}
+#bar{position:absolute;left:16px;top:8px;height:40px;background:#222639;border-radius:20px;padding:4px}
+#bar button{width:32px;height:32px;border:0;border-radius:50%;background:#fff2 url(icon.svg) center/20px no-repeat;cursor:pointer}
+#dice{position:absolute;left:16px;top:56px;width:400px;height:480px;background:#222639;border-radius:16px;padding:12px;box-sizing:border-box}
+iframe{position:absolute;border:0}#toast{position:absolute;bottom:16px;left:40%}</style></head>
+<body><div id="bar"><button id="ext" aria-label="Simple Clocks"></button></div><div id="dice">Dice (схема)</div><div id="toast"></div>
+<script>
+// Замінник сторінки Owlbear: кнопка розширення, меню кнопки й вікна-рамки. SDK рамок (fake-sdk.mjs) кличе window.__room.
+const q=new URLSearchParams(location.search),frames=new Map(),listeners=new Set();let menu=null,menuOpen=false
+sessionStorage.setItem('fake-as',q.get('as')||'gm');sessionStorage.setItem('fake-theme',q.get('theme')||'dark')
+if(q.get('reset')==='1')localStorage.removeItem('fake-room')
+window.__room={calls:[],open(p){this.calls.push(['open',p.id]);this.close(p.id);const f=document.createElement('iframe');f.src=p.url;f.name=p.id
+ f.style.cssText=`left:${p.anchorPosition.left}px;top:${p.anchorPosition.top}px;width:${p.width}px;height:${p.height}px`;document.body.append(f);frames.set(p.id,f)},
+ close(id){frames.get(id)?.remove();frames.delete(id)},setHeight(id,h){this.calls.push(['h',h]);const f=frames.get(id);if(f)f.style.height=h+'px'},
+ onOpen(cb){listeners.add(cb)},setMenu(v){menuOpen=v;listeners.forEach(cb=>cb(v))},toast(t){document.getElementById('toast').textContent=t}}
+document.getElementById('ext').onclick=()=>{if(!menu){menu=document.createElement('iframe');menu.src='menu.html';menu.style.cssText='left:16px;top:56px;width:1px;height:1px';document.body.append(menu);menuOpen=true}else __room.setMenu(!menuOpen)}
+</script></body></html>
