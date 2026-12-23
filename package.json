@@ -1,10 +1,12 @@
 {
   "name": "simple-clocks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Simple Clocks: годинники-лічильники для ігор Forged in the Dark в Owlbear Rodeo.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "postinstall": "node tools/build-sdk.mjs && node tools/sync-config.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
