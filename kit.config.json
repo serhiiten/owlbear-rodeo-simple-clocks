@@ -1,6 +1,6 @@
 {
   "ns": "io.github.serhiiten.simple-clocks",
   "storagePrefix": "simple-clocks-",
-  "pagesBase": "/simple-clocks/",
+  "pagesBase": "/owlbear-rodeo-simple-clocks/",
   "devPort": 5191
 }
