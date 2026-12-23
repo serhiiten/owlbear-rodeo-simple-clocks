@@ -10,3 +10,9 @@ for (const s of ['.classic.light', '.classic.dark', '.funk.light', '.funk.dark']
   const v = vars(s)
   for (const [a, b, min] of [['i', 'g', 4.5], ['i', 'bg2', 4.5], ['hi', 'hb', 4.5]]) assert.ok(ratio(v[a], v[b]) >= min, `${a}/${b} ${ratio(v[a], v[b]).toFixed(2)}`)
 })
+test('«Класика» без зовнішньої рамки: Owlbear скруглює кути вікна й обрізав би її', () => {
+  for (const s of ['.sc', '.classic', '.classic.light', '.classic.dark']) {
+    const rule = css.match(new RegExp('^' + s.replace(/\./g, '\\.') + '\\{(.*)\\}$', 'm'))[1]
+    assert.doesNotMatch(rule, /(^|;)(border|outline|box-shadow)\b/, s)
+  }
+})
