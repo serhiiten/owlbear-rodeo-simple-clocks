@@ -1,6 +1,6 @@
 {
   "name": "Simple Clocks",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "manifest_version": 1,
   "description": "Shared progress clocks for Forged in the Dark games.",
   "author": "serhiiten",

@@ -84,3 +84,16 @@ test('кімната повна чужих даних: не пишемо, каж
   a.push(add('aaaaaa')); await a.flush()
   assert.deepEqual(a.errors, ['TooBig']); assert.equal(t.writes, 0); assert.deepEqual(a.vals(), [])
 })
+test('пачка із завеликою дією: решта записана, помилка одна', async () => {
+  const t = table(), a = t.client(); await a.start(); a.push(add('aaaaaa')); await a.flush(); await wait(40)
+  t.meta.other = 'x'.repeat(15860 - JSON.stringify({ ...t.meta, other: '' }).length)
+  a.push({ type: 'inc', u: 'aaaaaa', d: 1 }); a.push({ type: 'inc', u: 'aaaaaa', d: 1 }); a.push({ ...add('bbbbbb'), s: 'я'.repeat(100) }); a.push({ type: 'inc', u: 'aaaaaa', d: 1 })
+  await a.flush(); await wait(60)
+  assert.deepEqual(a.errors, ['TooBig']); assert.deepEqual(readRoom(t.meta).clocks.map(c => c.f), [3]); assert.deepEqual(a.vals(), [3])
+})
+test('новіша версія записала поверх нашого: повтор її не затирає', async () => {
+  const t = table(), a = t.client(); await a.start(); a.push(add('aaaaaa')); await a.flush()
+  const k = Object.keys(t.meta)[0]; t.meta = { ...t.meta, [k]: { v: 2 } }
+  await wait(80); a.push({ type: 'inc', u: 'aaaaaa', d: 1 }); await a.flush(); await wait(60)
+  assert.deepEqual(t.meta[k], { v: 2 }); assert.deepEqual(a.errors, []); assert.equal(a.view().stale, true)
+})

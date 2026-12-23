@@ -14,6 +14,7 @@ const uk = {
   design: 'Дизайн', classic: 'Класика', funk: '’68', lang: 'Мова',
   allow: 'Гравці можуть редагувати',
   tooBig: 'У кімнаті скінчилося місце для даних розширень: зміну не збережено.',
+  stale: 'За столом уже новіша версія Simple Clocks. Онови сторінку, щоб бачити все й редагувати.',
   failed: 'Owlbear не зберіг зміну. Спробуй ще раз.',
 }
 const en = {
@@ -30,6 +31,7 @@ const en = {
   design: 'Design', classic: 'Classic', funk: '’68', lang: 'Language',
   allow: 'Players can edit',
   tooBig: 'This room is out of space for extension data. The change was not saved.',
+  stale: 'This table uses a newer version of Simple Clocks. Reload the page to see everything and edit.',
   failed: 'Owlbear did not save the change. Try again.',
 }
 export const TEXTS = { uk, en }

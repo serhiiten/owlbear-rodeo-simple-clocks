@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyOps, readRoom, cleanName, slotKey, CFG, MAX, NAME_MAX, bytes, ROOM_MAX, roomFits } from '../ext/lib/store.mjs'
+import { applyOps, readRoom, cleanName, slotKey, CFG, MAX, NAME_MAX, bytes, ROOM_MAX, roomFits, fitOps } from '../ext/lib/store.mjs'
 
 const run = (room, ...ops) => ({ ...room, ...applyOps(room, ops) })
 const add = (u, s = 'Варта', n = 6, t = 1) => ({ type: 'add', u, s, n, t })
@@ -50,4 +50,28 @@ test('найгірший випадок (20 назв по 100 знаків) вл
     assert.ok(bytes(r) < ROOM_MAX, `${ch}: ${bytes(r)}`)
   }
   assert.equal(roomFits({ other: 'x'.repeat(15800) }, applyOps({}, [add('aaaaaa', 'я'.repeat(100))])), false)
+})
+test('повна кімната: видалити й зменшити можна, додати — ні', () => {
+  let r = run({}, add('aaaaaa', 'x'), add('bbbbbb'))
+  r.other = 'x'.repeat(ROOM_MAX + 95 - bytes({ ...r, other: '' }))
+  assert.ok(bytes(r) > ROOM_MAX)
+  const del = fitOps(r, [{ type: 'del', u: 'aaaaaa' }])
+  assert.ok(bytes({ ...r, ...del.patch }) > ROOM_MAX, 'і після видалення понад межу')
+  assert.equal(del.skipped, 0); assert.deepEqual(readRoom({ ...r, ...del.patch }).clocks.map(c => c.u), ['bbbbbb'])
+  assert.deepEqual(fitOps(r, [add('dddddd')]), { patch: {}, skipped: 1 })
+})
+test('завелика дія не забирає з собою решту пачки', () => {
+  let r = run({}, add('aaaaaa'))
+  r.other = 'x'.repeat(ROOM_MAX - 40 - bytes({ ...r, other: '' }))
+  const { patch, skipped } = fitOps(r, [{ type: 'inc', u: 'aaaaaa', d: 1 }, add('bbbbbb', 'я'.repeat(100)), { type: 'inc', u: 'aaaaaa', d: 1 }])
+  assert.equal(skipped, 1); assert.deepEqual(readRoom({ ...r, ...patch }).clocks.map(c => [c.u, c.f]), [['aaaaaa', 2]])
+})
+test('запис новішої версії: сторінка лише показує, нічого не пише', () => {
+  const r = run({}, add('aaaaaa'))
+  for (const k of [CFG, slotKey(0), slotKey(19)]) {
+    const m = { ...r, [k]: { v: 2, щось: 1 } }
+    assert.equal(readRoom(m).stale, true)
+    for (const o of [add('bbbbbb'), { type: 'inc', u: 'aaaaaa', d: 1 }, { type: 'cfg', a: false }, { type: 'raw', patch: { [k]: { v: 1, r: 99 } } }]) assert.deepEqual(applyOps(m, [o]), {})
+  }
+  assert.equal(readRoom(r).stale, false)
 })

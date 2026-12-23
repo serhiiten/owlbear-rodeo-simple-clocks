@@ -11,7 +11,8 @@ Object.defineProperty(window, 'localStorage', { configurable: true, value: {
 } })
 const load = () => JSON.parse(real.getItem(KEY) || '{}')
 const bc = new BroadcastChannel('fake-room'), roomCbs = new Set(), playerCbs = new Set()
-const fire = () => { const m = load(); setTimeout(() => roomCbs.forEach(f => f(clone(m))), 30) }
+// читаємо після паузи: запис сусідньої вкладки доходить у localStorage пізніше за сигнал BroadcastChannel
+const fire = () => setTimeout(() => { const m = load(); roomCbs.forEach(f => f(clone(m))) }, 30)
 let role = as === 'gm' ? 'GM' : 'PLAYER'
 bc.onmessage = e => { if (e.data === 'room') fire() }
 window.__fake = { load, set role(r) { role = r } }

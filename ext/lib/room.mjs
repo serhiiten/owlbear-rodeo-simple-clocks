@@ -6,7 +6,7 @@
 // - Поки наш запис летить, запізніла подія зі старішим номером зміни його не відкочує (mine).
 // Одне лишається за платформою: «запиши, лише якщо ніхто не змінив» немає, тож два кліки по ТОМУ САМОМУ годиннику в ту
 // саму мить (частки секунди) можуть дати +1 замість +2.
-import { applyOps, readRoom, revOf, roomFits } from './store.mjs'
+import { applyOps, fitOps, readRoom, revOf } from './store.mjs'
 
 export const isRateLimit = e => /too many requests|ratelimit/i.test(String((e && (e.message || (e.error && (e.error.message || e.error.name)))) || e || ''))
 
@@ -53,9 +53,9 @@ export function createRoom({ OBR, onChange = () => {}, onError = () => {}, gap =
       for (let i = 0; ; i++) {
         try {
           const fresh = overlay(await OBR.room.getMetadata())
-          const patch = applyOps(fresh, batch)
+          const { patch, skipped } = fitOps(fresh, batch)
+          if (skipped) err = { name: 'TooBig' }
           if (!Object.keys(patch).length) { meta = fresh; break }
-          if (!roomFits(fresh, patch)) { err = { name: 'TooBig' }; break }
           last = now()
           await OBR.room.setMetadata(patch)
           meta = { ...fresh, ...patch }

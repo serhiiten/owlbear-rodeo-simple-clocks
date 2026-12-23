@@ -20,7 +20,8 @@ export const KEYS = [CFG, ...Array.from({ length: MAX }, (_, i) => slotKey(i))]
 export const ROOM_MAX = 15900
 const enc = new TextEncoder()
 export const bytes = x => enc.encode(JSON.stringify(x === undefined ? null : x)).length
-export const roomFits = (room, patch) => bytes({ ...room, ...patch }) <= ROOM_MAX
+/** Запис, що не збільшує кімнату, дозволено завжди: інакше з переповненої кімнати нічого не видалити. */
+export const roomFits = (room, patch) => { const n = bytes({ ...room, ...patch }); return n <= ROOM_MAX || n <= bytes(room) }
 
 /** Назва: без керівних символів і зайвих пробілів, до 100 знаків разом із пробілами (емодзі не ріжеться навпіл). */
 export function cleanName(s) {
@@ -35,19 +36,23 @@ export function newId(rand = Math.random) {
 }
 
 const obj = m => !!m && typeof m === 'object' && !Array.isArray(m) && m.v === 1
-/** Номер зміни запису; 0 — запису немає або він зламаний. */
-export const revOf = m => obj(m) && Number.isSafeInteger(m.r) && m.r > 0 && m.r < 2 ** 50 ? m.r : 0
+/** Запис новішої версії розширення: читати його не вміємо, писати поверх не можна. */
+export const isNewer = m => !!m && typeof m === 'object' && Number.isInteger(m.v) && m.v > 1
+/** Чи є в кімнаті хоч один такий запис: тоді ця сторінка застаріла й лише показує. */
+export const isStale = room => KEYS.some(k => isNewer((room || {})[k]))
+/** Номер зміни запису; 0 — запису немає або він зламаний; запис новішої версії свіжіший за будь-який наш. */
+export const revOf = m => isNewer(m) ? Infinity : obj(m) && Number.isSafeInteger(m.r) && m.r > 0 && m.r < 2 ** 50 ? m.r : 0
 
 /** Комірка → {u, t, s, n, f} або null (порожня, видалена, зламана). */
 export function readClock(m) {
-  if (!revOf(m) || m.x) return null
+  if (isNewer(m) || !revOf(m) || m.x) return null
   if (typeof m.u !== 'string' || !ID.test(m.u) || typeof m.s !== 'string' || !SIZES.includes(m.n)) return null
   if (!Number.isInteger(m.f) || m.f < 0 || m.f > m.n) return null
   return { u: m.u, t: Number.isFinite(m.t) ? m.t : 0, s: cleanName(m.s), n: m.n, f: m.f }
 }
 /** Налаштування столу. Дозвіл гравцям редагувати типово ввімкнено. */
 export function readConfig(m) {
-  const ok = revOf(m) > 0
+  const ok = !isNewer(m) && revOf(m) > 0
   return { allow: ok && typeof m.a === 'boolean' ? m.a : true, design: ok && DESIGNS.includes(m.d) ? m.d : 'classic' }
 }
 export function readRoom(room) {
@@ -57,7 +62,7 @@ export function readRoom(room) {
     if (c && !seen.has(c.u)) { seen.add(c.u); clocks.push({ ...c, slot: i }) }
   }
   clocks.sort((a, b) => a.t - b.t || a.slot - b.slot)
-  return { ...readConfig((room || {})[CFG]), clocks }
+  return { ...readConfig((room || {})[CFG]), clocks, stale: isStale(room) }
 }
 
 const clamp = (v, n) => Math.max(0, Math.min(n, v))
@@ -67,6 +72,7 @@ const clamp = (v, n) => Math.max(0, Math.min(n, v))
  *   {type:'cfg', a?, d?} {type:'raw', patch} — повтор запису, який не дійшов
  */
 export function applyOps(room, ops) {
+  if (isStale(room)) return {}
   const cur = { ...(room || {}) }, patch = {}
   const put = (k, v) => { cur[k] = patch[k] = { v: 1, r: revOf(cur[k]) + 1, ...v } }
   const slots = Array.from({ length: MAX }, (_, i) => slotKey(i))
@@ -96,4 +102,14 @@ export function applyOps(room, ops) {
     }
   }
   return patch
+}
+/** Те саме, але дію, що не влазить у кімнату, пропускаємо, а решту пачки пишемо. → {patch, skipped} */
+export function fitOps(room, ops) {
+  let patch = {}, skipped = 0
+  for (const o of ops) {
+    const cur = { ...(room || {}), ...patch }, step = applyOps(cur, [o])
+    if (roomFits(cur, step)) patch = { ...patch, ...step }
+    else skipped++
+  }
+  return { patch, skipped }
 }

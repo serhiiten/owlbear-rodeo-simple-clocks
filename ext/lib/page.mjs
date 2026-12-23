@@ -21,9 +21,9 @@ export async function startWindow({ OBR, doc, win, storage, session }) {
 
   let role = 'PLAYER', obrTheme = 'dark', myTheme = pref('theme', ['dark', 'light'])
   let lang = pref('lang', Object.keys(TEXTS)) || guessLang(win.navigator.languages)
-  let data = { clocks: [], allow: true, design: 'classic' }, open = false, form = null, ask = null, height = 0, started = false
+  let data = { clocks: [], allow: true, design: 'classic', stale: false }, open = false, form = null, ask = null, height = 0, started = false
   const theme = () => myTheme || obrTheme
-  const gm = () => role === 'GM', canEdit = () => gm() || data.allow
+  const gm = () => role === 'GM', canEdit = () => !data.stale && (gm() || data.allow)
 
   const room = createRoom({
     OBR,
@@ -56,7 +56,7 @@ export async function startWindow({ OBR, doc, win, storage, session }) {
     html(head, V.header(theme(), open, T))
     html(deco, design === 'funk' ? V.wave : '')
     set.hidden = !open
-    if (open) html(set, V.settings({ gm: gm(), design, allow: data.allow, lang, T }))
+    if (open) html(set, V.settings({ gm: gm() && !data.stale, design, allow: data.allow, lang, T }))
 
     const rows = clocks.map(c => form && form.u === c.u
       ? { key: 'form:' + c.u, cls: 'form', html: V.form(false, T), form: true }
@@ -78,8 +78,8 @@ export async function startWindow({ OBR, doc, win, storage, session }) {
     if (render.look !== look) { render.look = look; names.splice(0, names.length, ...list.querySelectorAll('.nm')) }
     fitList(list, names)
 
-    foot.hidden = !edit || !!(form && !form.u)
-    if (!foot.hidden) html(foot, V.footer(clocks.length, T))
+    foot.hidden = !data.stale && (!edit || !!(form && !form.u))
+    if (!foot.hidden) html(foot, data.stale ? V.esc(T.stale) : V.footer(clocks.length, T))
     const h = Math.ceil(root.getBoundingClientRect().height)
     if (h && h !== height) { height = h; Promise.resolve(OBR.popover.setHeight(WIN_ID, h)).catch(e => console.error('[simple-clocks]', e)) }
   }

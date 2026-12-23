@@ -11,7 +11,7 @@ const NAMES = {
 }
 ;(async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1366, height: 650 }, deviceScaleFactor: 2, locale: 'uk-UA' })
-  const errors = [], open = async q => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => m.type() === 'error' && errors.push(m.text())); await p.goto(URL0 + q); await p.click('#ext'); const f = p.frameLocator('iframe[name$="/window"]'); await f.locator('.sc').waitFor(); return Object.assign(f, { p }) }
+  const errors = [], open = async q => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => m.type() === 'error' && !/favicon/.test(m.location().url) && errors.push(m.text())); await p.goto(URL0 + q); await p.click('#ext'); const f = p.frameLocator('iframe[name$="/window"]'); await f.locator('.sc').waitFor(); return Object.assign(f, { p }) }
   const gm = await open('?as=gm&reset=1'), pl = await open('?as=Гість')
   const step = async (t, f) => { await f(); console.log('ok', t) }
   const eventually = async (f, want) => { let v; for (let i = 0; i < 40; i++) { v = await f(); if (JSON.stringify(v) === JSON.stringify(want)) return; await new Promise(r => setTimeout(r, 50)) } assert.deepEqual(v, want) }
@@ -55,6 +55,17 @@ const NAMES = {
   })
   await step('кнопка розширення закриває й відкриває вікно; дані на місці', async () => { await gm.p.click('#ext'); await eventually(() => gm.p.locator('iframe[name$="/window"]').count(), 0); await gm.p.waitForTimeout(350); await gm.p.click('#ext'); await gm.locator('.sc').waitFor(); await eventually(async () => (await names(gm)).length, 20) })
   await step('× у шапці закриває одразу після зміни, зміна не губиться', async () => { const before = (await dials(pl))[0]; await gm.locator('.pm.r').nth(0).click(); await gm.locator('[data-a=close]').click(); await eventually(() => gm.p.locator('iframe[name$="/window"]').count(), 0); await eventually(async () => (await dials(pl))[0] !== before, true) })
+  await step('повна кімната: видалити можна', async () => {
+    const pad = await pl.p.evaluate(() => { const r = JSON.parse(localStorage['fake-room']), n = new TextEncoder().encode(JSON.stringify(r)).length; r.other = 'x'.repeat(15985 - n); localStorage['fake-room'] = JSON.stringify(r); return new TextEncoder().encode(localStorage['fake-room']).length })
+    assert.ok(pad > 15900 && pad <= 16000, String(pad))
+    const x = pl.locator('li').nth(0).locator('[data-a=del]'); await x.click(); await pl.p.waitForTimeout(450); await x.click()
+    await eventually(async () => (await names(pl)).length, 19); await pl.p.waitForTimeout(900); assert.equal((await names(pl)).length, 19)
+  })
+  await step('запис новішої версії: лише перегляд і прохання оновити, запис цілий', async () => {
+    await pl.p.evaluate(() => { const r = JSON.parse(localStorage['fake-room']), k = Object.keys(r).find(k => /\/c\d+$/.test(k)); delete r.other; r[k] = { v: 2, нове: 1 }; localStorage['fake-room'] = JSON.stringify(r); new BroadcastChannel('fake-room').postMessage('room') })
+    await eventually(() => pl.locator('.pm:visible, .hit, [data-a=new]:visible').count(), 0); assert.match(await pl.locator('footer').textContent(), /новіша версія/); await shot(pl, 'stale')
+    assert.ok(await pl.p.evaluate(() => Object.values(JSON.parse(localStorage['fake-room'])).some(x => x.v === 2)))
+  })
   await step('у консолі немає помилок', async () => assert.deepEqual(errors, []))
   await b.close()
 })().catch(e => { console.error(e); process.exit(1) })

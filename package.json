@@ -1,6 +1,6 @@
 {
   "name": "simple-clocks",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Simple Clocks: годинники-лічильники для ігор Forged in the Dark в Owlbear Rodeo.",
   "type": "module",
